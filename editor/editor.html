@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Screenshot Editor</title>
+  <link rel="stylesheet" href="editor.css">
+</head>
+<body>
+  <div class="editor-container">
+    <!-- Toolbar -->
+    <div class="toolbar">
+      <div class="toolbar-left">
+        <h1>Screenshot Editor</h1>
+      </div>
+      <div class="toolbar-center">
+        <div class="tool-group">
+          <button class="tool-btn active" id="cropTool" title="Crop">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M6 2v6h6M18 22v-6h-6"/>
+              <path d="M22 12H2M12 2v20"/>
+            </svg>
+          </button>
+          <button class="tool-btn" id="rotateTool" title="Rotate">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="1 4 1 10 7 10"/>
+              <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>
+            </svg>
+          </button>
+          <button class="tool-btn" id="flipHTool" title="Flip Horizontal">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 2v20M2 12h20M4 7l16 10M4 17l16-10"/>
+            </svg>
+          </button>
+        </div>
+        <div class="divider"></div>
+        <div class="tool-group">
+          <button class="tool-btn" id="undoBtn" title="Undo" disabled>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="1 4 1 10 7 10"/>
+              <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>
+            </svg>
+          </button>
+          <button class="tool-btn" id="redoBtn" title="Redo" disabled>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="23 4 23 10 17 10"/>
+              <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+            </svg>
+          </button>
+          <button class="tool-btn" id="resetBtn" title="Reset">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+              <path d="M3 3v5h5"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div class="toolbar-right">
+        <button class="btn btn-secondary" id="cancelBtn">Cancel</button>
+        <button class="btn btn-primary" id="saveBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          Save
+        </button>
+      </div>
+    </div>
+
+    <!-- Canvas Area -->
+    <div class="canvas-area" id="canvasArea">
+      <div class="canvas-wrapper" id="canvasWrapper">
+        <canvas id="imageCanvas"></canvas>
+        <div class="crop-overlay" id="cropOverlay">
+          <div class="crop-handles">
+            <div class="crop-handle nw" data-handle="nw"></div>
+            <div class="crop-handle n" data-handle="n"></div>
+            <div class="crop-handle ne" data-handle="ne"></div>
+            <div class="crop-handle e" data-handle="e"></div>
+            <div class="crop-handle se" data-handle="se"></div>
+            <div class="crop-handle s" data-handle="s"></div>
+            <div class="crop-handle sw" data-handle="sw"></div>
+            <div class="crop-handle w" data-handle="w"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Crop Controls -->
+    <div class="crop-controls" id="cropControls">
+      <div class="crop-input-group">
+        <label>Width:</label>
+        <input type="number" id="cropWidth" min="1">
+        <span>px</span>
+      </div>
+      <div class="crop-input-group">
+        <label>Height:</label>
+        <input type="number" id="cropHeight" min="1">
+        <span>px</span>
+      </div>
+      <div class="crop-input-group">
+        <label>Aspect Ratio:</label>
+        <select id="aspectRatio">
+          <option value="free">Free</option>
+          <option value="1:1">1:1 (Square)</option>
+          <option value="4:3">4:3</option>
+          <option value="16:9">16:9</option>
+          <option value="3:2">3:2</option>
+        </select>
+      </div>
+      <button class="btn btn-small" id="applyCrop">Apply Crop</button>
+    </div>
+
+    <!-- Format Selection -->
+    <div class="format-controls">
+      <label>Save as:</label>
+      <select id="saveFormat">
+        <option value="png">PNG (High Quality)</option>
+        <option value="jpeg">JPEG (Smaller Size)</option>
+        <option value="webp">WebP (Best Compression)</option>
+      </select>
+      <div class="quality-slider" id="qualitySlider" style="display: none;">
+        <label>Quality:</label>
+        <input type="range" id="quality" min="10" max="100" value="90">
+        <span id="qualityValue">90%</span>
+      </div>
+    </div>
+  </div>
+
+  <script src="editor.js"></script>
+</body>
+</html>

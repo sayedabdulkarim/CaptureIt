@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Generate Icons</title>
+</head>
+<body>
+  <h1>Right-click each icon and "Save Image As"</h1>
+
+  <h2>icon16.png</h2>
+  <canvas id="icon16" width="16" height="16"></canvas>
+
+  <h2>icon48.png</h2>
+  <canvas id="icon48" width="48" height="48"></canvas>
+
+  <h2>icon128.png</h2>
+  <canvas id="icon128" width="128" height="128"></canvas>
+
+  <script>
+    function drawIcon(canvas) {
+      const ctx = canvas.getContext('2d');
+      const size = canvas.width;
+      const scale = size / 128;
+
+      // Background gradient
+      const gradient = ctx.createLinearGradient(0, 0, size, size);
+      gradient.addColorStop(0, '#667eea');
+      gradient.addColorStop(1, '#764ba2');
+
+      // Rounded rectangle background
+      ctx.beginPath();
+      const radius = 24 * scale;
+      ctx.moveTo(radius, 0);
+      ctx.lineTo(size - radius, 0);
+      ctx.quadraticCurveTo(size, 0, size, radius);
+      ctx.lineTo(size, size - radius);
+      ctx.quadraticCurveTo(size, size, size - radius, size);
+      ctx.lineTo(radius, size);
+      ctx.quadraticCurveTo(0, size, 0, size - radius);
+      ctx.lineTo(0, radius);
+      ctx.quadraticCurveTo(0, 0, radius, 0);
+      ctx.fillStyle = gradient;
+      ctx.fill();
+
+      // Camera rectangle
+      ctx.strokeStyle = 'white';
+      ctx.lineWidth = 6 * scale;
+      ctx.beginPath();
+      roundRect(ctx, 24 * scale, 36 * scale, 80 * scale, 56 * scale, 8 * scale);
+      ctx.stroke();
+
+      // Lens circle outer
+      ctx.lineWidth = 5 * scale;
+      ctx.beginPath();
+      ctx.arc(64 * scale, 64 * scale, 16 * scale, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Lens circle inner
+      ctx.fillStyle = 'white';
+      ctx.beginPath();
+      ctx.arc(64 * scale, 64 * scale, 8 * scale, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Record indicator
+      ctx.fillStyle = '#e74c3c';
+      ctx.beginPath();
+      ctx.arc(96 * scale, 44 * scale, 8 * scale, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Crop corners
+      ctx.lineWidth = 4 * scale;
+      ctx.lineCap = 'round';
+
+      // Top-left
+      ctx.beginPath();
+      ctx.moveTo(24 * scale, 52 * scale);
+      ctx.lineTo(24 * scale, 36 * scale);
+      ctx.lineTo(40 * scale, 36 * scale);
+      ctx.stroke();
+
+      // Top-right
+      ctx.beginPath();
+      ctx.moveTo(104 * scale, 52 * scale);
+      ctx.lineTo(104 * scale, 36 * scale);
+      ctx.lineTo(88 * scale, 36 * scale);
+      ctx.stroke();
+
+      // Bottom-left
+      ctx.beginPath();
+      ctx.moveTo(24 * scale, 76 * scale);
+      ctx.lineTo(24 * scale, 92 * scale);
+      ctx.lineTo(40 * scale, 92 * scale);
+      ctx.stroke();
+
+      // Bottom-right
+      ctx.beginPath();
+      ctx.moveTo(104 * scale, 76 * scale);
+      ctx.lineTo(104 * scale, 92 * scale);
+      ctx.lineTo(88 * scale, 92 * scale);
+      ctx.stroke();
+    }
+
+    function roundRect(ctx, x, y, width, height, radius) {
+      ctx.moveTo(x + radius, y);
+      ctx.lineTo(x + width - radius, y);
+      ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
+      ctx.lineTo(x + width, y + height - radius);
+      ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+      ctx.lineTo(x + radius, y + height);
+      ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
+      ctx.lineTo(x, y + radius);
+      ctx.quadraticCurveTo(x, y, x + radius, y);
+    }
+
+    drawIcon(document.getElementById('icon16'));
+    drawIcon(document.getElementById('icon48'));
+    drawIcon(document.getElementById('icon128'));
+
+    // Auto download
+    function downloadCanvas(canvas, filename) {
+      const link = document.createElement('a');
+      link.download = filename;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    }
+
+    // Auto-download all icons
+    setTimeout(() => {
+      downloadCanvas(document.getElementById('icon16'), 'icon16.png');
+      setTimeout(() => downloadCanvas(document.getElementById('icon48'), 'icon48.png'), 300);
+      setTimeout(() => downloadCanvas(document.getElementById('icon128'), 'icon128.png'), 600);
+    }, 500);
+  </script>
+</body>
+</html>

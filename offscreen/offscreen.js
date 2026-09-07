@@ -3,6 +3,7 @@
 let mediaRecorder = null;
 let recordedChunks = [];
 let mediaStream = null;
+let recordingStartedAt = null;
 
 // Listen for messages
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
@@ -189,7 +190,9 @@ async function startRecording(message) {
       video: {
         mandatory: {
           chromeMediaSource: 'tab',
-          chromeMediaSourceId: streamId
+          chromeMediaSourceId: streamId,
+          maxWidth: qualitySettings.width,
+          maxHeight: qualitySettings.height
         }
       }
     });
@@ -225,7 +228,15 @@ async function startRecording(message) {
       console.log('MediaRecorder stopped, chunks:', recordedChunks.length);
 
       const blob = new Blob(recordedChunks, { type: 'video/webm' });
-      downloadVideoBlob(blob);
+      const durationMs = recordingStartedAt ? Date.now() - recordingStartedAt : 0;
+      recordingStartedAt = null;
+
+      // MediaRecorder writes WebM without a duration/seek index (it doesn't
+      // know the final length while streaming), which is why players like
+      // VLC show a skewed/broken timeline. Patch it in before saving.
+      ysFixWebmDuration(blob, durationMs).then((fixedBlob) => {
+        downloadVideoBlob(fixedBlob);
+      });
 
       // Cleanup
       if (mediaStream) {
@@ -242,6 +253,7 @@ async function startRecording(message) {
     };
 
     // Start with 1 second timeslice
+    recordingStartedAt = Date.now();
     mediaRecorder.start(1000);
     console.log('MediaRecorder started');
 

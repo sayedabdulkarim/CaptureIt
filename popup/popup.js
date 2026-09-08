@@ -16,6 +16,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   const imageFormat = document.getElementById('imageFormat');
   const videoQuality = document.getElementById('videoQuality');
   const recordAudio = document.getElementById('recordAudio');
+  const monitorAudio = document.getElementById('monitorAudio');
 
   let isRecording = false;
   let recordingStartTime = null;
@@ -24,12 +25,13 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   // Load saved settings
   const settings = await chrome.storage.local.get([
-    'imageFormat', 'videoQuality', 'recordAudio', 'recentCaptures'
+    'imageFormat', 'videoQuality', 'recordAudio', 'monitorAudio', 'recentCaptures'
   ]);
 
   if (settings.imageFormat) imageFormat.value = settings.imageFormat;
   if (settings.videoQuality) videoQuality.value = settings.videoQuality;
   if (settings.recordAudio !== undefined) recordAudio.checked = settings.recordAudio;
+  if (settings.monitorAudio !== undefined) monitorAudio.checked = settings.monitorAudio;
 
   // Load recent captures
   loadRecentCaptures(settings.recentCaptures || []);
@@ -126,8 +128,13 @@ document.addEventListener('DOMContentLoaded', async () => {
     const videoType = document.querySelector('input[name="videoType"]:checked').value;
     const quality = videoQuality.value;
     const withAudio = recordAudio.checked;
+    const monitorAudioEnabled = monitorAudio.checked;
 
-    await chrome.storage.local.set({ videoQuality: quality, recordAudio: withAudio });
+    await chrome.storage.local.set({
+      videoQuality: quality,
+      recordAudio: withAudio,
+      monitorAudio: monitorAudioEnabled
+    });
 
     try {
       const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
@@ -161,6 +168,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             type: 'START_RECORDING',
             quality,
             withAudio,
+            monitorAudio: monitorAudioEnabled,
             tabId: tab.id
           });
 

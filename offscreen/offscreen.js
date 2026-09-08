@@ -4,6 +4,7 @@ let mediaRecorder = null;
 let recordedChunks = [];
 let mediaStream = null;
 let recordingStartedAt = null;
+let monitorAudioEl = null;
 
 // Listen for messages
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
@@ -172,7 +173,7 @@ function loadImage(src) {
 
 // Video recording
 async function startRecording(message) {
-  const { streamId, quality, withAudio, cropArea } = message;
+  const { streamId, quality, withAudio, monitorAudio, cropArea } = message;
 
   console.log('Starting recording with streamId:', streamId);
 
@@ -198,6 +199,15 @@ async function startRecording(message) {
     });
 
     console.log('Got media stream:', mediaStream.getTracks().map(t => t.kind));
+
+    // Chrome mutes a tab's live output once its audio is captured via
+    // getUserMedia — the track is still fully usable in JS, so route it back
+    // to speakers ourselves when the user wants to hear it while recording.
+    if (withAudio && monitorAudio && mediaStream.getAudioTracks().length > 0) {
+      monitorAudioEl = new Audio();
+      monitorAudioEl.srcObject = mediaStream;
+      monitorAudioEl.play().catch((e) => console.warn('Audio monitor playback failed:', e));
+    }
 
     recordedChunks = [];
 
@@ -239,6 +249,11 @@ async function startRecording(message) {
       });
 
       // Cleanup
+      if (monitorAudioEl) {
+        monitorAudioEl.pause();
+        monitorAudioEl.srcObject = null;
+        monitorAudioEl = null;
+      }
       if (mediaStream) {
         mediaStream.getTracks().forEach(track => track.stop());
         mediaStream = null;

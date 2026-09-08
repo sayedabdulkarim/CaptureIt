@@ -43,13 +43,16 @@ chrome.commands.onCommand.addListener(async (command) => {
       tabId: tab.id
     });
   } else if (command === 'start-recording') {
-    const state = await chrome.storage.local.get(['isRecording']);
+    const state = await chrome.storage.local.get([
+      'isRecording', 'videoQuality', 'recordAudio', 'monitorAudio'
+    ]);
     if (state.isRecording) {
       handleStopRecording();
     } else {
       handleStartRecording({
-        quality: 'medium',
-        withAudio: true,
+        quality: state.videoQuality || 'medium',
+        withAudio: state.recordAudio !== false,
+        monitorAudio: state.monitorAudio === true,
         tabId: tab.id
       });
     }
@@ -310,8 +313,8 @@ async function ensureOffscreenDocument() {
     if (existingContexts.length === 0) {
       await chrome.offscreen.createDocument({
         url: 'offscreen/offscreen.html',
-        reasons: ['BLOBS', 'DOM_SCRAPING'],
-        justification: 'Process screenshots and record video'
+        reasons: ['BLOBS', 'DOM_SCRAPING', 'AUDIO_PLAYBACK'],
+        justification: 'Process screenshots, record video, and optionally monitor tab audio while recording'
       });
     }
   } catch (error) {
@@ -336,7 +339,7 @@ function sendToOffscreen(message) {
 
 // Video recording
 async function handleStartRecording(message) {
-  const { quality, withAudio, tabId } = message;
+  const { quality, withAudio, monitorAudio, tabId } = message;
 
   try {
     // Check if tab is accessible
@@ -362,7 +365,8 @@ async function handleStartRecording(message) {
       streamId,
       tabId,
       quality,
-      withAudio
+      withAudio,
+      monitorAudio
     });
 
     if (result?.success) {
@@ -441,7 +445,7 @@ async function handleCropSelected(message, sender) {
       throw error;
     }
   } else if (mode === 'video') {
-    const settings = await chrome.storage.local.get(['videoQuality', 'recordAudio']);
+    const settings = await chrome.storage.local.get(['videoQuality', 'recordAudio', 'monitorAudio']);
 
     const streamId = await chrome.tabCapture.getMediaStreamId({
       targetTabId: tabId
@@ -454,6 +458,7 @@ async function handleCropSelected(message, sender) {
       streamId,
       quality: settings.videoQuality || 'medium',
       withAudio: settings.recordAudio !== false,
+      monitorAudio: settings.monitorAudio === true,
       cropArea
     });
 
